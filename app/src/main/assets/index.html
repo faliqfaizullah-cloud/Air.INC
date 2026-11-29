@@ -630,6 +630,25 @@ body.dark #lkPick .pk{background:#1b1b21}
 #lkPick .pk h4{margin:2px 6px 10px;font-size:16px}
 #lkPick .pk input{height:40px;border-radius:20px;border:0;background:rgba(128,128,128,.14);padding:0 16px;font:14px system-ui;color:var(--ink);outline:0;user-select:text}
 #lkPick .lkList{max-height:none;flex:1;margin-top:8px}
+
+/* ---- Stack view: windows of album art redrawn as ink drawings ---- */
+#stk{position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;background:#e9eaee;color:#000;display:flex;flex-direction:column;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+#stk.on{opacity:1;visibility:visible;transition:opacity .35s}
+#stkTop{flex:none;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 9px) 14px 8px;background:#f3f4f7;border-bottom:1px solid #000;font-size:10px;letter-spacing:.05em;text-transform:uppercase}
+#stkTop span{padding:4px 0;cursor:pointer}
+#stkList{flex:1;overflow-y:auto;overflow-x:hidden;padding:24px 0 calc(env(safe-area-inset-bottom,0px) + 60px);-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.sc{position:relative;width:83%;margin:0 auto;cursor:pointer}
+.sc .tb{position:relative;height:26px;background:#fff;border:1px solid #000;display:flex;align-items:center;justify-content:center;font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:0 30px;z-index:1}
+.sc .tb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.sc .tb i{position:absolute;left:0;top:0;bottom:0;width:26px;display:grid;place-items:center;font-style:normal;font-size:15px;line-height:1;font-weight:300}
+.sc .bd{position:relative;height:108px;background-color:#fff;background-size:cover;background-position:center;background-repeat:no-repeat;transition:height .5s cubic-bezier(.2,.9,.25,1);
+ -webkit-clip-path:polygon(0 0,100% 0,96.6% 100%,3.4% 100%);clip-path:polygon(0 0,100% 0,96.6% 100%,3.4% 100%)}
+.sc .ol{position:absolute;top:0;left:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2}
+.sc.open .bd{height:264px}
+.sc .ac{display:none;position:relative;height:26px;border:1px solid #000;border-top:0;background:#fff;font-size:9px;letter-spacing:.08em;text-transform:uppercase;align-items:center;justify-content:space-between;padding:0 10px;margin-top:-1px;z-index:1}
+.sc.open .ac{display:flex}.sc .ac b{font-weight:400;padding:6px 8px;cursor:pointer}.sc .ac .ai{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+.sc .bd.ld{background-image:repeating-linear-gradient(45deg,#fff 0 6px,#eee 6px 7px)}
+.stkE{font-size:10px;letter-spacing:.08em;text-transform:uppercase;text-align:center;padding:30vh 20px 0;color:#555}
 </style></head><body class="introing">
 <div id="aura"><i></i><i></i><i></i><i></i></div>
 <canvas id="fx"></canvas><div id="err"></div><div class="sheetwrap" id="srch"><div class="sheet"><div class="grab"></div><input id="sq" type="search" placeholder="Search songs, artists, albums" autocomplete="off"><div id="sres"></div></div></div>
@@ -652,6 +671,7 @@ body.dark #lkPick .pk{background:#1b1b21}
 <div class="sheetwrap" id="mmVw"><div class="sheet"><div class="grab"></div><div id="mmVwBody"></div></div></div>
 <div class="sheetwrap" id="mmAll"><div class="sheet"><div class="grab"></div><h3>All memories</h3><p id="mmAllN"></p><div class="mmfil" id="mmFil"></div><div class="mmgrid" id="mmGrid"></div><div class="srow2"><button class="pillbtn dim" id="mmAllX">Done</button></div></div></div>
 <div id="upd"><div class="uc"><h3 id="uT">Update</h3><div class="uv" id="uV"></div><div class="un" id="uN" hidden></div><div class="ub" id="uB"><i></i></div><div class="ur"><button id="uX">Close</button><button class="go" id="uG" hidden>Update</button></div></div></div>
+<div id="stk"><div id="stkTop"><span id="stkL">Air.INC</span><span id="stkR">Close</span></div><div id="stkList"></div></div>
 <div class="sheetwrap" id="lyr"><canvas id="lyC"></canvas><div class="lyH"><i id="lyGrab"></i><b id="lyT">LYRICS</b><div id="lyMode"><span data-m="stars">Stars</span><span data-m="karaoke">Karaoke</span><span data-m="sketch">Sketch</span></div></div><div id="lyNote"></div><div id="lyK"><button id="kVoc">Vocals · On</button><span class="kg"><button id="kKm" aria-label="Key down">−</button><b id="kKv">Key 0</b><button id="kKp" aria-label="Key up">+</button></span><span class="kg"><button id="kSm" aria-label="Lyrics earlier">−</button><b id="kSv">Sync 0.0s</b><button id="kSp" aria-label="Lyrics later">+</button></span><button id="kSing"><i></i>Sing</button></div><div id="lyScore"><b></b><span></span></div><div id="lyMsg"></div><div id="lyPlain"></div><div id="lyF"></div></div>
 <div id="mmToast"></div>
 <div class="fade t"></div><div class="fade b"></div>
@@ -847,9 +867,9 @@ function paint(){const t=tracks[idx],h=HUE[skin]+idx*40;document.documentElement
 const TH=['auto','light','dark'],themeNow=()=>localStorage.th||'auto';
 function applyTheme(){const m=themeNow(),d=m=='dark'||(m=='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.body.classList.toggle('dark',d);try{AirPlayer.theme(m)}catch(e){}if(typeof layoutArc=='function')layoutArc()}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
-const extras=()=>`<div data-act="theme">Theme · ${themeNow()}</div><div data-act="glow">Glow effect · ${glowOn()?'On':'Off'}</div><div data-act="lyr">Lyrics</div><div data-act="kar">Karaoke mode</div><div data-act="scan">Rescan music</div><div data-act="bg">Allow background</div>`;
+const extras=()=>`<div data-act="theme">Theme · ${themeNow()}</div><div data-act="glow">Glow effect · ${glowOn()?'On':'Off'}</div><div data-act="lyr">Lyrics</div><div data-act="stk">Stack</div><div data-act="kar">Karaoke mode</div><div data-act="scan">Rescan music</div><div data-act="bg">Allow background</div>`;
 menu.onclick=e=>{const d=e.target.dataset;if(d.i)go(d.i);else if(d.act=='theme'){localStorage.th=TH[(TH.indexOf(themeNow())+1)%3];applyTheme();go(cur);menu.classList.add('on')}
- else if(d.act=='glow'){setGlow(!glowOn());go(cur);menu.classList.add('on')}else if(d.act=='kar'){menu.classList.remove('on');go('music');setLyMode('karaoke');lyOpen()}else if(d.act=='lyr'){menu.classList.remove('on');go('music');lyOpen()}else if(d.act=='scan'){menu.classList.remove('on');askScan()}else if(d.act=='bg'){menu.classList.remove('on');try{AirPlayer.battery()}catch(e){}}};
+ else if(d.act=='glow'){setGlow(!glowOn());go(cur);menu.classList.add('on')}else if(d.act=='kar'){menu.classList.remove('on');go('music');setLyMode('karaoke');lyOpen()}else if(d.act=='stk'){menu.classList.remove('on');stkOpen()}else if(d.act=='lyr'){menu.classList.remove('on');go('music');lyOpen()}else if(d.act=='scan'){menu.classList.remove('on');askScan()}else if(d.act=='bg'){menu.classList.remove('on');try{AirPlayer.battery()}catch(e){}}};
 // ---- library (auto-scanned natively and saved) ----
 const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=a=>a.map(t=>({id:t.id,genre:t.genre||'',n:t.title||'Unknown',artist:t.artist||'',album:t.album||'',dur:t.dur,art:t.art?(/^(air:|data:|blob:|https?:|file:)/.test(t.art)?t.art:'file://'+t.art):''}));
@@ -1842,6 +1862,57 @@ function skMove(e){const c=SK.cur;if(!c||c.id!=e.pointerId)return;const u=skUnit
 function skUp(e){if(SK.cur&&SK.cur.id==e.pointerId){e.stopPropagation();SK.cur=null;skSave()}}
 lyC.addEventListener('pointerdown',skDown);lyC.addEventListener('pointermove',skMove);lyC.addEventListener('pointerup',skUp);lyC.addEventListener('pointercancel',skUp);
 
+
+/* ---- Stack view: every song is a window; its album art is redrawn as an ink drawing (dither / blueprint / halftone / contour ...) ---- */
+const STK={cache:new Map(),obs:null,collapsed:-9,key:''};
+const STKB=[0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21];
+const stkOn=()=>$('stk').classList.contains('on');
+function stkSrc(t,W,H){return new Promise(res=>{
+ const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
+ const fb=()=>{const c=mk(),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#000';g.textBaseline='middle';g.textAlign='center';
+  const w=(t.n||'?').toUpperCase().slice(0,12),F=f=>'900 '+f+'px "Helvetica Neue",Arial,sans-serif';let fs=H*1.05;g.font=F(fs);const m=g.measureText(w).width;if(m>W*1.5){fs*=W*1.5/m;g.font=F(fs)}g.fillText(w,W/2,H/2);res(c)};
+ if(!t.art)return fb();
+ const im=new Image();im.onload=()=>{try{const c=mk(),g=c.getContext('2d'),k=Math.max(W/im.width,H/im.height);g.drawImage(im,(W-im.width*k)/2,(H-im.height*k)/2,im.width*k,im.height*k);g.getImageData(0,0,1,1);res(c)}catch(e){fb()}};
+ im.onerror=fb;im.src=t.art})}
+function stkInk(c,v){const W=c.width,H=c.height,g=c.getContext('2d'),d=g.getImageData(0,0,W,H),p=d.data,n=W*H,L=new Float32Array(n);
+ for(let i=0;i<n;i++)L[i]=(p[i*4]*.299+p[i*4+1]*.587+p[i*4+2]*.114)/255;
+ const hs=new Uint32Array(256);for(let i=0;i<n;i++)hs[(L[i]*255)|0]++;let lo=0,hi=255,a=0;while(lo<254&&(a+=hs[lo])<n*.02)lo++;a=0;while(hi>lo+1&&(a+=hs[hi])<n*.02)hi--;
+ const rg=Math.max(10,hi-lo);for(let i=0;i<n;i++)L[i]=Math.min(1,Math.max(0,(L[i]*255-lo)/rg));
+ const E=new Float32Array(n);for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x,gx=-L[i-W-1]-2*L[i-1]-L[i+W-1]+L[i-W+1]+2*L[i+1]+L[i+W+1],gy=-L[i-W-1]-2*L[i-W]-L[i-W+1]+L[i+W-1]+2*L[i+W]+L[i+W+1];E[i]=Math.sqrt(gx*gx+gy*gy)}
+ const put=(i,r,gr,b)=>{p[i*4]=r;p[i*4+1]=gr;p[i*4+2]=b;p[i*4+3]=255};
+ if(v==3){g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#000';const cs=Math.max(6,Math.round(W/70));
+  for(let y=0;y<H;y+=cs)for(let x=0;x<W;x+=cs){let s=0,m=0;for(let yy=y;yy<Math.min(H,y+cs);yy+=2)for(let xx=x;xx<Math.min(W,x+cs);xx+=2){s+=L[yy*W+xx];m++}const r=(1-s/m)*cs*.74;if(r>.5){g.beginPath();g.arc(x+cs/2,y+cs/2,r,0,6.2832);g.fill()}}return}
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,l=L[i];
+  if(v==0){const b=(STKB[((y>>1)&7)*8+((x>>1)&7)]+.5)/64;l<Math.min(.97,b*1.05)?put(i,0,0,0):put(i,255,255,255)}
+  else if(v==1){if(E[i]>.38)put(i,34,49,214);else if(l<.4&&((x+y)%8<2))put(i,110,124,235);else put(i,255,255,255)}
+  else if(v==2){if(l<.3)put(i,0,0,0);else if(l<.62&&STKB[((y>>1)&7)*8+((x>>1)&7)]/64>.55+l*.4)put(i,0,0,0);else put(i,194,194,194)}
+  else if(v==4){if(E[i]>.34||(l<.18&&STKB[((y>>1)&7)*8+((x>>1)&7)]<30))put(i,229,53,43);else put(i,255,255,255)}
+  else{const q=Math.floor(l*7),r=x+1<W?Math.floor(L[i+1]*7):q,b=y+1<H?Math.floor(L[i+W]*7):q;if(q!=r||q!=b)put(i,34,49,214);else put(i,255,255,255)}}
+ g.putImageData(d,0,0)}
+function stkPaint(sc){const i=+sc.dataset.i,t=tracks[i];if(!t||sc.dataset.d)return;sc.dataset.d='1';const bd=sc.querySelector('.bd'),k=t.id+'|'+(t.art||'');
+ const hit=STK.cache.get(k);if(hit){bd.style.backgroundImage='url('+hit+')';return}
+ bd.classList.add('ld');const W=Math.min(760,Math.round(($('stkList').clientWidth||360)*.83*2)),H=Math.round(W*264/324),v=(((+t.id)||i)%6+6)%6;
+ setTimeout(()=>stkSrc(t,W,H).then(c=>{try{stkInk(c,v);const u=c.toDataURL('image/png');if(STK.cache.size>150)STK.cache.clear();STK.cache.set(k,u);bd.style.backgroundImage='url('+u+')'}catch(e){}bd.classList.remove('ld')}),0)}
+function stkBuild(){const L=$('stkList'),key=tracks.map(t=>t.id).join(',');if(key==STK.key&&L.children.length)return;STK.key=key;
+ if(STK.obs)STK.obs.disconnect();
+ if(!tracks.length){L.innerHTML='<div class="stkE">No music yet — add songs and rescan</div>';return}
+ const esc=x=>String(x).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+ L.innerHTML=tracks.map((t,i)=>'<div class="sc" data-i="'+i+'"><div class="tb"><i>×</i><span>'+esc(t.n)+'</span></div><div class="bd"><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="0,0 100,0 96.6,100 3.4,100" fill="none" stroke="#000" stroke-width="1" vector-effect="non-scaling-stroke"/></svg></div><div class="ac"><b data-a="prev">Prev</b><span class="ai"></span><b data-a="tg">Pause</b><b data-a="next">Next</b></div></div>').join('');
+ if('IntersectionObserver' in window){STK.obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)stkPaint(e.target)}),{root:L,rootMargin:'400px 0px'});L.querySelectorAll('.sc').forEach(x=>STK.obs.observe(x))}
+ else L.querySelectorAll('.sc').forEach(stkPaint)}
+function stkSync(){if(!stkOn())return;const sc=document.querySelectorAll('#stkList .sc');
+ const pos=st.pos+(st.playing?performance.now()-stTs:0),fm=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+('0'+s%60).slice(-2)};
+ sc.forEach(el=>{const i=+el.dataset.i,o=i==idx&&STK.collapsed!=idx;if(el.classList.contains('open')!=o)el.classList.toggle('open',o);
+  if(o){const t=tracks[i];el.querySelector('[data-a=tg]').textContent=st.playing?'Pause':'Play';el.querySelector('.ai').textContent=(t.artist?t.artist+' · ':'')+fm(Math.min(pos,st.dur||pos))+' / '+fm(st.dur||t.dur||0)}})}
+function stkOpen(){stkBuild();$('stk').classList.add('on');STK.collapsed=-9;stkSync();const el=idx>=0&&$('stkList').querySelector('.sc[data-i="'+idx+'"]');if(el)setTimeout(()=>{$('stkList').scrollTop=Math.max(0,el.offsetTop-70)},60)}
+const stkClose=()=>$('stk').classList.remove('on');
+$('stkR').onclick=stkClose;
+$('stkList').onclick=e=>{const sc=e.target.closest('.sc');if(!sc)return;const i=+sc.dataset.i,a=e.target.dataset&&e.target.dataset.a;
+ if(e.target.tagName=='I'){hap('click');STK.collapsed=idx;stkSync();return}
+ if(a=='prev'){hap('click');P('prev');return}if(a=='next'){hap('click');P('next');return}if(a=='tg'){hap('click');P('toggle');return}
+ hap('click');if(i!=idx){STK.collapsed=-9;P('play',{i})}else if(STK.collapsed==idx){STK.collapsed=-9;stkSync()}else P('toggle')};
+{let li=-9;setInterval(()=>{if(!stkOn())return;if(idx!=li){li=idx;STK.collapsed=-9;const el=$('stkList').querySelector('.sc[data-i="'+idx+'"]');if(el&&!el.dataset.d)stkPaint(el)}stkSync()},300)}
+{const _al=window.airLib;window.airLib=(a,d)=>{_al(a,d);if(stkOn())stkBuild()}}
 // ---- opening + boot ----
 
 window.airGo=id=>{if(!SCR.find(x=>x[0]==id))return;document.body.classList.remove('introing');$('intro').style.display='none';go(id)};
