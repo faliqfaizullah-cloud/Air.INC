@@ -647,6 +647,7 @@ body.dark #lkPick .pk{background:#1b1b21}
 .sc.open .bd{height:264px}
 .sc .ac{display:none;position:relative;height:26px;border:1px solid #000;border-top:0;background:#fff;font-size:9px;letter-spacing:.08em;text-transform:uppercase;align-items:center;justify-content:space-between;padding:0 10px;margin-top:-1px;z-index:1}
 .sc.open .ac{display:flex}.sc .ac b{font-weight:400;padding:6px 8px;cursor:pointer}.sc .ac .ai{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+.sc .lv{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block}
 .sc .bd.ld{background-image:repeating-linear-gradient(45deg,#fff 0 6px,#eee 6px 7px)}
 .stkE{font-size:10px;letter-spacing:.08em;text-transform:uppercase;text-align:center;padding:30vh 20px 0;color:#555}
 </style></head><body class="introing">
@@ -1864,7 +1865,7 @@ lyC.addEventListener('pointerdown',skDown);lyC.addEventListener('pointermove',sk
 
 
 /* ---- Stack view: every song is a window; its album art is redrawn as an ink drawing (dither / blueprint / halftone / contour ...) ---- */
-const STK={cache:new Map(),obs:null,collapsed:-9,key:''};
+const STK={cache:new Map(),obs:null,collapsed:-9,key:'',vis:new Set()};
 const STKB=[0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21];
 const stkOn=()=>$('stk').classList.contains('on');
 function stkSrc(t,W,H){return new Promise(res=>{
@@ -1889,22 +1890,35 @@ function stkInk(c,v){const W=c.width,H=c.height,g=c.getContext('2d'),d=g.getImag
   else if(v==4){if(E[i]>.34||(l<.18&&STKB[((y>>1)&7)*8+((x>>1)&7)]<30))put(i,229,53,43);else put(i,255,255,255)}
   else{const q=Math.floor(l*7),r=x+1<W?Math.floor(L[i+1]*7):q,b=y+1<H?Math.floor(L[i+W]*7):q;if(q!=r||q!=b)put(i,34,49,214);else put(i,255,255,255)}}
  g.putImageData(d,0,0)}
+function stkAdopt(sc,c){sc._ink=c;const lv=sc.querySelector('.lv');lv.width=c.width;lv.height=c.height;sc._f=-1;sc.querySelector('.bd').classList.remove('ld')}
 function stkPaint(sc){const i=+sc.dataset.i,t=tracks[i];if(!t||sc.dataset.d)return;sc.dataset.d='1';const bd=sc.querySelector('.bd'),k=t.id+'|'+(t.art||'');
- const hit=STK.cache.get(k);if(hit){bd.style.backgroundImage='url('+hit+')';return}
+ const hit=STK.cache.get(k);
+ if(hit){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);if(sc.dataset.d)stkAdopt(sc,c)};im.src=hit;return}
  bd.classList.add('ld');const W=Math.min(760,Math.round(($('stkList').clientWidth||360)*.83*2)),H=Math.round(W*264/324),v=(((+t.id)||i)%6+6)%6;
- setTimeout(()=>stkSrc(t,W,H).then(c=>{try{stkInk(c,v);const u=c.toDataURL('image/png');if(STK.cache.size>150)STK.cache.clear();STK.cache.set(k,u);bd.style.backgroundImage='url('+u+')'}catch(e){}bd.classList.remove('ld')}),0)}
+ setTimeout(()=>stkSrc(t,W,H).then(c=>{try{stkInk(c,v);const u=c.toDataURL('image/png');if(STK.cache.size>150)STK.cache.clear();STK.cache.set(k,u);if(sc.dataset.d)stkAdopt(sc,c)}catch(e){}bd.classList.remove('ld')}),0)}
+function stkFree(sc){if(!sc._ink)return;sc._ink=null;sc.dataset.d='';const lv=sc.querySelector('.lv');if(lv){lv.width=1;lv.height=1}}
+/* live drawing: "line boil" (every strip of the drawing wobbles a little, 3 hand-redrawn frames), slow camera drift, and a heartbeat while the song plays */
+const STKR=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function stkLive(sc,t){const ink=sc._ink;if(!ink)return;const open=sc.classList.contains('open'),pl=open&&st.playing,fps=STKR?2:(pl?12:7),fr=Math.floor(t*fps/1000);if(sc._f===fr)return;sc._f=fr;
+ const lv=sc.querySelector('.lv'),g=lv.getContext('2d'),W=lv.width,H=lv.height,i=+sc.dataset.i,r=mulb((fr%3)*977+i*31+7),amp=STKR?0:(pl?W/280:W/520),sh=Math.max(4,Math.round(H/90));
+ const bt=pl?Math.sin(t*6.2832/830):0,sc2=1.045+.016*Math.sin(t/2600+i)+.012*bt,ox=Math.sin(t/3400+i*2)*W*.012,oy=Math.cos(t/4100+i)*H*.01;
+ g.fillStyle='#fff';g.fillRect(0,0,W,H);g.save();g.translate(W/2+ox,H/2+oy);g.scale(sc2,sc2);g.translate(-W/2,-H/2);
+ for(let y=0;y<H;y+=sh){const dx=(r()-.5)*2*amp+Math.sin(y*.045+fr*1.7)*amp*.7;g.drawImage(ink,0,y,W,Math.min(sh,H-y),Math.round(dx),y,W,Math.min(sh,H-y))}
+ g.restore()}
+let stkRaf=0;function stkLoop(t){stkRaf=0;if(!stkOn()||document.hidden)return;STK.vis.forEach(el=>stkLive(el,t));stkRaf=requestAnimationFrame(stkLoop)}
+const stkKick=()=>{if(!stkRaf)stkRaf=requestAnimationFrame(stkLoop)};
 function stkBuild(){const L=$('stkList'),key=tracks.map(t=>t.id).join(',');if(key==STK.key&&L.children.length)return;STK.key=key;
  if(STK.obs)STK.obs.disconnect();
  if(!tracks.length){L.innerHTML='<div class="stkE">No music yet — add songs and rescan</div>';return}
  const esc=x=>String(x).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
- L.innerHTML=tracks.map((t,i)=>'<div class="sc" data-i="'+i+'"><div class="tb"><i>×</i><span>'+esc(t.n)+'</span></div><div class="bd"><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="0,0 100,0 96.6,100 3.4,100" fill="none" stroke="#000" stroke-width="1" vector-effect="non-scaling-stroke"/></svg></div><div class="ac"><b data-a="prev">Prev</b><span class="ai"></span><b data-a="tg">Pause</b><b data-a="next">Next</b></div></div>').join('');
- if('IntersectionObserver' in window){STK.obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)stkPaint(e.target)}),{root:L,rootMargin:'400px 0px'});L.querySelectorAll('.sc').forEach(x=>STK.obs.observe(x))}
- else L.querySelectorAll('.sc').forEach(stkPaint)}
+ L.innerHTML=tracks.map((t,i)=>'<div class="sc" data-i="'+i+'"><div class="tb"><i>×</i><span>'+esc(t.n)+'</span></div><div class="bd"><canvas class="lv"></canvas><svg class="ol" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="0,0 100,0 96.6,100 3.4,100" fill="none" stroke="#000" stroke-width="1" vector-effect="non-scaling-stroke"/></svg></div><div class="ac"><b data-a="prev">Prev</b><span class="ai"></span><b data-a="tg">Pause</b><b data-a="next">Next</b></div></div>').join('');
+ if('IntersectionObserver' in window){STK.vis.clear();STK.obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){STK.vis.add(e.target);stkPaint(e.target);stkKick()}else{STK.vis.delete(e.target);stkFree(e.target)}}),{root:L,rootMargin:'300px 0px'});L.querySelectorAll('.sc').forEach(x=>STK.obs.observe(x))}
+ else L.querySelectorAll('.sc').forEach(x=>{STK.vis.add(x);stkPaint(x)})}
 function stkSync(){if(!stkOn())return;const sc=document.querySelectorAll('#stkList .sc');
  const pos=st.pos+(st.playing?performance.now()-stTs:0),fm=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+('0'+s%60).slice(-2)};
  sc.forEach(el=>{const i=+el.dataset.i,o=i==idx&&STK.collapsed!=idx;if(el.classList.contains('open')!=o)el.classList.toggle('open',o);
   if(o){const t=tracks[i];el.querySelector('[data-a=tg]').textContent=st.playing?'Pause':'Play';el.querySelector('.ai').textContent=(t.artist?t.artist+' · ':'')+fm(Math.min(pos,st.dur||pos))+' / '+fm(st.dur||t.dur||0)}})}
-function stkOpen(){stkBuild();$('stk').classList.add('on');STK.collapsed=-9;stkSync();const el=idx>=0&&$('stkList').querySelector('.sc[data-i="'+idx+'"]');if(el)setTimeout(()=>{$('stkList').scrollTop=Math.max(0,el.offsetTop-70)},60)}
+function stkOpen(){stkBuild();$('stk').classList.add('on');stkKick();STK.collapsed=-9;stkSync();const el=idx>=0&&$('stkList').querySelector('.sc[data-i="'+idx+'"]');if(el)setTimeout(()=>{$('stkList').scrollTop=Math.max(0,el.offsetTop-70)},60)}
 const stkClose=()=>$('stk').classList.remove('on');
 $('stkR').onclick=stkClose;
 $('stkList').onclick=e=>{const sc=e.target.closest('.sc');if(!sc)return;const i=+sc.dataset.i,a=e.target.dataset&&e.target.dataset.a;
@@ -1912,6 +1926,7 @@ $('stkList').onclick=e=>{const sc=e.target.closest('.sc');if(!sc)return;const i=
  if(a=='prev'){hap('click');P('prev');return}if(a=='next'){hap('click');P('next');return}if(a=='tg'){hap('click');P('toggle');return}
  hap('click');if(i!=idx){STK.collapsed=-9;P('play',{i})}else if(STK.collapsed==idx){STK.collapsed=-9;stkSync()}else P('toggle')};
 {let li=-9;setInterval(()=>{if(!stkOn())return;if(idx!=li){li=idx;STK.collapsed=-9;const el=$('stkList').querySelector('.sc[data-i="'+idx+'"]');if(el&&!el.dataset.d)stkPaint(el)}stkSync()},300)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&stkOn())stkKick()});
 {const _al=window.airLib;window.airLib=(a,d)=>{_al(a,d);if(stkOn())stkBuild()}}
 // ---- opening + boot ----
 

@@ -67,3 +67,4 @@ iOS background playback: the app declares the `audio` background mode, keeps an 
 
 ## Stack view
 Menu → **Stack**: every song is a window (thin black frame, title bar with ×, slanted sides) piled on a grey page. The song's real album art is redrawn on canvas as an ink drawing — 1-bit dither, blueprint lines with hatching, grey poster, halftone dots, red outline or blue contour lines (picked per song). Songs without art get their title drawn huge in the same style. Tap a window to play it: it opens taller with PREV / PAUSE / NEXT and the time; tap × to fold it, tap CLOSE to leave.
+The Stack drawings are alive: every strip of the ink drawing wobbles between three hand-redrawn frames ("line boil"), the picture drifts slowly like a camera, and the playing window boils faster and pulses to a heartbeat. Only windows on screen animate (others are freed), and "reduce motion" in the phone's accessibility settings calms it.
