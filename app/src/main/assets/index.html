@@ -650,6 +650,81 @@ body.dark #lkPick .pk{background:#1b1b21}
 .sc .lv{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block}
 .sc .bd.ld{background-image:repeating-linear-gradient(45deg,#fff 0 6px,#eee 6px 7px)}
 .stkE{font-size:10px;letter-spacing:.08em;text-transform:uppercase;text-align:center;padding:30vh 20px 0;color:#555}
+
+/* ===== Style option 2: WEB 1.0 (Y2K web / Windows-98 chrome: grey bevel panels, yellow, hard black borders, big grotesque type) ===== */
+#w1h,#w1clk,#w1chrome,.w1win .w1tb{display:none}.w1win{display:contents}
+body.w1{--w1y:#f6f23c;--w1g:#d7d7d7;--w1g2:#ececec;--w1k:#000;--w1r:#e4202a;--w1hi:#fff;--w1lo:#8b8b8b;--bg:#f6f23c;--ink:#000;--mute:#3b3b3b;--acc:#e4202a;--glass:#d7d7d7;--edge:#000;--sh:none;
+ font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:600}
+body.w1.dark{--w1y:#f6f23c;--w1g:#3a3a40;--w1g2:#2a2a2f;--w1k:#000;--w1hi:#6a6a72;--w1lo:#111;--bg:#17171a;--ink:#f3f3f3;--mute:#b8b8bd;--glass:#3a3a40}
+html:has(body.w1),body.w1{background:var(--bg)!important}
+html body.w1:before,html body.w1:after,html body.w1 #aura{display:none!important}
+html body.w1 #w1chrome{display:block;position:fixed;right:-70px;top:-40px;width:260px;height:260px;z-index:0;pointer-events:none}
+html body.w1 #w1clk{display:block}html body.w1 #w1h{display:block}html body.w1 .w1win .w1tb{display:flex}
+html body.w1 .w1win{display:block;width:min(92vw,43vh);max-width:100%;flex:none;background:var(--w1g);border:2px solid #000;box-shadow:4px 4px 0 #000}
+html body.w1 .w1tb{height:24px;align-items:center;justify-content:space-between;padding:0 4px 0 8px;background:#fff;color:#000;border-bottom:2px solid #000;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+html body.w1 .w1tb b{display:grid;place-items:center;width:16px;height:16px;border:2px solid #000;font-size:11px;line-height:1;font-weight:700;background:var(--w1g)}
+html body.w1 .w1win #mdial{width:100%;height:auto;aspect-ratio:1;display:block}
+/* header = browser-style bar */
+html body.w1 header{align-items:center;gap:8px;min-height:40px;padding:4px 6px;background:var(--w1g);border:2px solid #000;box-shadow:inset 2px 2px 0 var(--w1hi),inset -2px -2px 0 var(--w1lo)}
+html body.w1 header>div:first-child{display:none}
+html body.w1 header:before{content:"AIR.INC";flex:1;font-size:17px;font-weight:800;letter-spacing:-.03em;color:var(--ink);text-transform:uppercase}
+html body.w1 header #menu{top:46px}
+html body.w1 #w1clk{order:2;border:2px solid #000;background:#fff;color:#000;font:700 11px/1 "Courier New",monospace;letter-spacing:.04em;padding:6px 7px;box-shadow:inset 1px 1px 0 #888}
+html body.w1 #menuBtn{order:3;width:30px;height:28px;padding:0;display:grid;place-items:center;color:#000;background:var(--w1g)!important;border:2px solid #000!important;border-radius:0!important;box-shadow:inset 2px 2px 0 var(--w1hi),inset -2px -2px 0 var(--w1lo)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body.w1.dark #menuBtn{color:#fff}
+html body.w1 #menuBtn svg{width:16px;height:16px;stroke:currentColor;stroke-width:3;fill:none}
+html body.w1 #w1h{font-size:clamp(34px,11.5vw,48px);font-weight:800;line-height:.92;letter-spacing:-.05em;margin:12px 2px 6px;color:var(--ink);position:relative;z-index:2}
+/* panels + buttons */
+html body.w1 .glass,html body.w1.playing .glass,html body.w1 #pill,html body.w1 .lkCard,html body.w1 .mcard,html body.w1 .pad,html body.w1 .disc,html body.w1 #menu{
+ background:var(--w1g)!important;border:2px solid #000!important;border-radius:0!important;box-shadow:inset 2px 2px 0 var(--w1hi),inset -2px -2px 0 var(--w1lo),4px 4px 0 #000!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body.w1 .disc,html body.w1 .pad{border-radius:50%!important}
+html body.w1 .nt,html body.w1 .rb,html body.w1 .chip,html body.w1 .pp,html body.w1 #pplay,html body.w1 .hpt,html body.w1 .spdk{
+ background:var(--w1g)!important;color:var(--ink)!important;border:2px solid #000!important;border-radius:0!important;box-shadow:inset 2px 2px 0 var(--w1hi),inset -2px -2px 0 var(--w1lo)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body.w1 .spdk{border-radius:0!important}
+html body.w1 .nt:active,html body.w1 .rb:active,html body.w1 .chip:active,html body.w1 #pplay:active{box-shadow:inset 2px 2px 0 var(--w1lo),inset -2px -2px 0 var(--w1hi)!important;transform:translate(1px,1px)!important}
+html body.w1 #pplay,html body.w1 .pp{background:var(--w1y)!important;color:#000!important;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+html body.w1 .rb.on,html body.w1 .nt.tg.on{background:var(--w1y)!important;color:#000!important}
+html body.w1 .nt.mini.tg.on svg{stroke:#000}html body.w1 .nt svg,html body.w1 .rb svg{stroke:currentColor}
+html body.w1 .wheel{border:2px solid #000;background:var(--w1g);box-shadow:inset 2px 2px 0 var(--w1hi),inset -2px -2px 0 var(--w1lo),4px 4px 0 #000;color:var(--ink)}
+html body.w1 .wheel .wg{color:var(--ink)}
+html body.w1 .title b{font-size:20px;font-weight:800;letter-spacing:-.03em;text-transform:uppercase;color:var(--ink)}
+html body.w1 .title span{color:var(--mute);font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.06em}
+html body.w1 .bar,html body.w1 #ixBar:before{height:14px!important;background:#fff!important;border:2px solid #000;border-radius:0!important;box-shadow:inset 1px 1px 0 #888!important}
+html body.w1 .bar i{background:var(--w1y)!important;border-radius:0!important;box-shadow:none!important;border-right:2px solid #000}
+html body.w1 .time,html body.w1 .lab,html body.w1 .ixSeek{color:var(--ink);font-weight:700}
+/* menu = pop-up window */
+html body.w1 #menu{padding:0 0 6px!important;min-width:210px}
+html body.w1 #menu:before{content:"MENU";display:block;height:24px;line-height:20px;padding:0 8px;background:#fff;color:#000;border-bottom:2px solid #000;font-size:10px;font-weight:700;letter-spacing:.1em;margin-bottom:6px}
+html body.w1 #menu:after{content:"×";position:absolute;right:5px;top:4px;width:16px;height:16px;border:2px solid #000;background:var(--w1g);color:#000;font-size:11px;line-height:12px;text-align:center;font-weight:700}
+html body.w1 #menu div{border-radius:0!important;padding:10px 14px!important;font-size:12px!important;font-weight:700!important;text-transform:uppercase;letter-spacing:.06em;color:var(--ink)}
+html body.w1 #menu div.sel,html body.w1 #menu div:active{background:var(--w1y)!important;color:#000!important}
+/* bottom nav = toolbar */
+html body.w1 #nav{background:var(--w1g)!important;border:2px solid #000!important;border-radius:0!important;box-shadow:inset 2px 2px 0 var(--w1hi),inset -2px -2px 0 var(--w1lo)!important;padding:4px!important;width:auto!important;margin:8px 0 0!important;gap:4px;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body.w1 #nav button{flex:1;border:2px solid transparent!important;border-radius:0!important;background:none!important;box-shadow:none!important;opacity:1!important;transform:none!important;padding:8px 0!important}
+html body.w1 #nav button svg{stroke:var(--ink);fill:none!important}
+html body.w1 #nav button.on{background:var(--w1y)!important;border-color:#000!important;box-shadow:inset 2px 2px 0 #fff,inset -2px -2px 0 #b3ae18!important}
+html body.w1 #nav button.on svg{stroke:#000}
+/* iOS now-playing layout */
+html body.w1 #ixArt{border-radius:0;transform:none!important;border:2px solid #000;box-shadow:4px 4px 0 #000;margin-top:30px}
+html body.w1 #ixArt:before{content:"NOW PLAYING";position:absolute;left:-2px;right:-2px;top:-26px;height:24px;line-height:22px;padding:0 8px;background:#fff;color:#000;border:2px solid #000;font-size:10px;font-weight:700;letter-spacing:.1em}
+html body.w1 #ixArt:after{content:"×";position:absolute;right:3px;top:-23px;width:16px;height:16px;border:2px solid #000;background:var(--w1g);color:#000;font-size:11px;line-height:12px;text-align:center;font-weight:700}
+html body.w1 #ixArt .ixImg,html body.w1 #ixArt .ixGloss{border-radius:0}html body.w1 #ixArt .ixGloss{background:none;box-shadow:none}
+html body.w1 .ixTrans button,html body.w1 .ixChips button{border-radius:0;background:var(--w1g)!important;color:var(--ink);border:2px solid #000;box-shadow:inset 2px 2px 0 var(--w1hi),inset -2px -2px 0 var(--w1lo)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body.w1 .ixTrans .big{background:var(--w1y)!important;color:#000}
+html body.w1 #ixBar i{height:14px;top:4px;border-radius:0;background:var(--w1y);box-shadow:none;border-right:2px solid #000}
+html body.w1 #ixBar:before{top:4px}
+html body.w1 #ixBar b{border-radius:0;width:12px;height:22px;top:0;margin-left:-6px;background:var(--w1g);border:2px solid #000;box-shadow:inset 1px 1px 0 #fff}
+html body.w1 .strip{border-radius:0!important;background:var(--w1g)!important;border:2px solid #000!important;box-shadow:inset 2px 2px 0 var(--w1hi),inset -2px -2px 0 var(--w1lo)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body.w1 .strip .nt{border:0!important;box-shadow:none!important;background:none!important}
+html body.w1 .strip .nt.tg.on{background:var(--w1y)!important}
+html body.w1 .it .t b{color:var(--ink);text-transform:uppercase;font-weight:800}html body.w1 .it .t span{color:var(--ink);opacity:.75;font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.04em}
+html body.w1 .it .disc2{border:2px solid #000;border-radius:0!important;box-shadow:3px 3px 0 #000}
+html body.w1 .it.c #pill,html body.w1 #pill{border-radius:0!important}
+html body.ix.w1 .w1win{display:none!important}
+html body.w1 #w1chrome{right:-90px;top:-70px;width:210px;height:210px;opacity:.9}
+html body.w1 .w1win{width:min(92vw,36vh)}
+html body.w1 #ixArt{width:min(70vw,32vh,300px)}
+@media (max-height:780px){html body.w1 #w1h{font-size:30px;margin:8px 2px 2px}html body.w1 #ixArt{margin-top:28px}}
 </style></head><body class="introing">
 <div id="aura"><i></i><i></i><i></i><i></i></div>
 <canvas id="fx"></canvas><div id="err"></div><div class="sheetwrap" id="srch"><div class="sheet"><div class="grab"></div><input id="sq" type="search" placeholder="Search songs, artists, albums" autocomplete="off"><div id="sres"></div></div></div>
@@ -677,6 +752,10 @@ body.dark #lkPick .pk{background:#1b1b21}
 <div id="mmToast"></div>
 <div class="fade t"></div><div class="fade b"></div>
 <div id="app">
+<svg id="w1chrome" viewBox="0 0 260 260" aria-hidden="true"><defs><linearGradient id="w1g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#111"/><stop offset=".35" stop-color="#9aa0a8"/><stop offset=".5" stop-color="#fff"/><stop offset=".7" stop-color="#2b2b30"/><stop offset="1" stop-color="#000"/></linearGradient></defs>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M30 190C60 130 40 80 100 70c60-10 60 60 110 40 20-8 30-30 28-50" stroke="url(#w1g1)" stroke-width="22"/><path d="M30 190C60 130 40 80 100 70c60-10 60 60 110 40 20-8 30-30 28-50" stroke="#fff" stroke-opacity=".55" stroke-width="3" transform="translate(-4 -5)"/>
+<path d="M60 230c20-40 70-30 90-70 14-28-2-60 26-80" stroke="url(#w1g1)" stroke-width="16"/><path d="M60 230c20-40 70-30 90-70 14-28-2-60 26-80" stroke="#fff" stroke-opacity=".5" stroke-width="2.5" transform="translate(-3 -4)"/>
+<path d="M100 70l-14-24M120 66l4-30M170 80l22-20M215 108l24 6M60 150l-26-6M150 160l26 14M96 200l-14 24" stroke="#111" stroke-width="7"/></g></svg>
 <header><div><h1 id="t1"></h1><small id="t2"></small></div><button id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div id="menu" class="glass"></div></header>
 <main>
 
@@ -868,9 +947,9 @@ function paint(){const t=tracks[idx],h=HUE[skin]+idx*40;document.documentElement
 const TH=['auto','light','dark'],themeNow=()=>localStorage.th||'auto';
 function applyTheme(){const m=themeNow(),d=m=='dark'||(m=='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.body.classList.toggle('dark',d);try{AirPlayer.theme(m)}catch(e){}if(typeof layoutArc=='function')layoutArc()}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
-const extras=()=>`<div data-act="theme">Theme · ${themeNow()}</div><div data-act="glow">Glow effect · ${glowOn()?'On':'Off'}</div><div data-act="lyr">Lyrics</div><div data-act="stk">Stack</div><div data-act="kar">Karaoke mode</div><div data-act="scan">Rescan music</div><div data-act="bg">Allow background</div>`;
+const extras=()=>`<div data-act="theme">Theme · ${themeNow()}</div><div data-act="sty">Style · ${styNow()=='web1'?'Web 1.0':'Air.INC'}</div><div data-act="glow">Glow effect · ${glowOn()?'On':'Off'}</div><div data-act="lyr">Lyrics</div><div data-act="stk">Stack</div><div data-act="kar">Karaoke mode</div><div data-act="scan">Rescan music</div><div data-act="bg">Allow background</div>`;
 menu.onclick=e=>{const d=e.target.dataset;if(d.i)go(d.i);else if(d.act=='theme'){localStorage.th=TH[(TH.indexOf(themeNow())+1)%3];applyTheme();go(cur);menu.classList.add('on')}
- else if(d.act=='glow'){setGlow(!glowOn());go(cur);menu.classList.add('on')}else if(d.act=='kar'){menu.classList.remove('on');go('music');setLyMode('karaoke');lyOpen()}else if(d.act=='stk'){menu.classList.remove('on');stkOpen()}else if(d.act=='lyr'){menu.classList.remove('on');go('music');lyOpen()}else if(d.act=='scan'){menu.classList.remove('on');askScan()}else if(d.act=='bg'){menu.classList.remove('on');try{AirPlayer.battery()}catch(e){}}};
+ else if(d.act=='glow'){setGlow(!glowOn());go(cur);menu.classList.add('on')}else if(d.act=='kar'){menu.classList.remove('on');go('music');setLyMode('karaoke');lyOpen()}else if(d.act=='sty'){localStorage.sty=styNow()=='web1'?'air':'web1';applyStyle();hap('click');go(cur);menu.classList.add('on')}else if(d.act=='stk'){menu.classList.remove('on');stkOpen()}else if(d.act=='lyr'){menu.classList.remove('on');go('music');lyOpen()}else if(d.act=='scan'){menu.classList.remove('on');askScan()}else if(d.act=='bg'){menu.classList.remove('on');try{AirPlayer.battery()}catch(e){}}};
 // ---- library (auto-scanned natively and saved) ----
 const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=a=>a.map(t=>({id:t.id,genre:t.genre||'',n:t.title||'Unknown',artist:t.artist||'',album:t.album||'',dur:t.dur,art:t.art?(/^(air:|data:|blob:|https?:|file:)/.test(t.art)?t.art:'file://'+t.art):''}));
@@ -1928,6 +2007,21 @@ $('stkList').onclick=e=>{const sc=e.target.closest('.sc');if(!sc)return;const i=
 {let li=-9;setInterval(()=>{if(!stkOn())return;if(idx!=li){li=idx;STK.collapsed=-9;const el=$('stkList').querySelector('.sc[data-i="'+idx+'"]');if(el&&!el.dataset.d)stkPaint(el)}stkSync()},300)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&stkOn())stkKick()});
 {const _al=window.airLib;window.airLib=(a,d)=>{_al(a,d);if(stkOn())stkBuild()}}
+
+/* ---- Style option 2: Web 1.0 ---- */
+const styNow=()=>localStorage.sty=='web1'?'web1':'air';
+function w1Setup(){
+ const hd=document.querySelector('header');if(!hd||$('w1h'))return;
+ const clk=document.createElement('span');clk.id='w1clk';hd.insertBefore(clk,$('menuBtn'));
+ const h=document.createElement('div');h.id='w1h';hd.parentNode.insertBefore(h,hd.nextSibling);
+ const MAP={music:'Now playing',explore:'Your favorites',memory:'Memories'};
+ const upd=()=>{const t=($('t1').textContent||'').trim();h.textContent=(MAP[cur]&&cur!='library')?MAP[cur]:t};
+ new MutationObserver(upd).observe($('t1'),{childList:true,characterData:true,subtree:true});upd();
+ const tick=()=>{const d=new Date();clk.textContent=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)};tick();setInterval(tick,15000);
+ const dial=$('mdial');if(dial&&dial.parentNode&&!dial.parentNode.classList.contains('w1win')){const w=document.createElement('div');w.className='w1win';w.innerHTML='<div class="w1tb"><span>Now playing</span><b>×</b></div>';dial.parentNode.insertBefore(w,dial);w.appendChild(dial)}
+}
+function applyStyle(){w1Setup();document.body.classList.toggle('w1',styNow()=='web1');try{if(typeof layoutArc=='function')layoutArc()}catch(e){}}
+applyStyle();
 // ---- opening + boot ----
 
 window.airGo=id=>{if(!SCR.find(x=>x[0]==id))return;document.body.classList.remove('introing');$('intro').style.display='none';go(id)};
