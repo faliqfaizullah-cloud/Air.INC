@@ -71,3 +71,6 @@ The Stack drawings are alive: every strip of the ink drawing wobbles between thr
 
 ## Style option: Web 1.0
 Menu → **Style** switches between the original Air.INC look and **Web 1.0** (the second option): Y2K web / Windows-98 styling with a yellow page, grey bevelled panels and buttons, hard black borders, window title bars with ×, a browser-style header with a clock, a toolbar-style bottom bar, huge tight headings ("Your favorites") and a chrome decoration. It works in light and dark and on every platform; the choice is remembered.
+
+## Casper style (iPhone only)
+Menu → **Style** → **Casper** (only offered by the iOS build, as the third style). Neon-lime "ticket app" look: flat black line-work, bubble + marker lettering, a header with logo and "MENU →", a tagline between thin lines, the song title in huge bubble letters with the artist handwritten above, the album art in a big rounded photo (black & white), three progress dashes + "NEXT →" at the bottom, and a text-tab bottom bar. Dark mode becomes the black **ticket** view: PLAY/PAUSE · PREVIOUS · LYRICS list, and a lime ticket with the song, artist, length, track number, status and a barcode that is also the seek bar. Tap the photo or ticket to play/pause; tap the dashes or barcode to seek.

@@ -104,3 +104,72 @@ body.ix .strip .nt{background:none!important;box-shadow:none!important;border:0!
 .mcard,.mmCard,.sheet,.lkSheet{-webkit-backdrop-filter:blur(26px) saturate(1.9);backdrop-filter:blur(26px) saturate(1.9);
   background:radial-gradient(120% 90% at 18% 0%,rgba(255,255,255,.4),rgba(255,255,255,0) 55%),linear-gradient(145deg,var(--lg-tint),var(--lg-tint2))!important;
   border:.5px solid var(--lg-line)!important;box-shadow:inset 1.5px 1.5px 0 -.5px var(--lg-rim),inset -1.5px -1.5px 0 -.5px var(--lg-rim2),var(--lg-shadow)!important}
+
+/* ============ CASPER (iOS-only style): neon-lime ticket app, flat black line-work, bubble + marker lettering ============ */
+#csTag,#csHand,#csBig,#csList,#csTk,#csBot{display:none}
+body.casper{--cy:#d9fb3d;--bg:#d9fb3d;--ink:#000;--mute:#000;--acc:#000;--glass:transparent;--edge:#000;--lg-tint:transparent;--lg-tint2:transparent;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+body.casper.dark{--bg:#0b0b0b;--ink:#fff;--mute:#c9c9c9;--acc:#d9fb3d}
+html:has(body.casper),html body.casper{background:var(--bg)!important}
+html body.casper:before,html body.casper:after,html body.casper #aura,html body.casper #w1chrome{display:none!important}
+/* header: logo left, "MENU →" right */
+html body.casper header{align-items:center;gap:8px;min-height:30px;padding:0 2px 8px;background:none!important;border:0!important;box-shadow:none!important}
+html body.casper header>div:first-child{display:none}
+html body.casper header:before{content:"AIR.INC";flex:1;font-size:12px;font-weight:800;letter-spacing:.03em;color:var(--ink);padding-left:30px;line-height:22px;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='14' viewBox='0 0 26 14'><path d='M2 11C5 3 8 2 10 6s4 6 6 2 3-6 5-4' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/></svg>") no-repeat left center}
+html body.casper.dark header:before{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='14' viewBox='0 0 26 14'><path d='M2 11C5 3 8 2 10 6s4 6 6 2 3-6 5-4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/></svg>")}
+html body.casper #menuBtn{width:auto;height:22px;padding:0!important;font-size:0;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--ink)}
+html body.casper #menuBtn svg{display:none}
+html body.casper #menuBtn:after{content:"MENU \2192";font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--ink)}
+html body.casper header #menu{top:34px}
+html body.casper #menu{background:var(--bg)!important;border:1.5px solid var(--ink)!important;border-radius:22px!important;box-shadow:none!important;padding:6px 16px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;min-width:200px}
+html body.casper #menu div{background:none!important;border-radius:0!important;text-align:right;text-transform:uppercase;font-size:11px!important;font-weight:700!important;letter-spacing:.05em;padding:12px 0!important;border-bottom:1px solid var(--ink);color:var(--ink)}
+html body.casper #menu div:last-child{border-bottom:0}html body.casper #menu div.sel{text-decoration:underline}
+/* flat panels + pill buttons */
+html body.casper .glass,html body.casper.playing .glass,html body.casper #pill,html body.casper .lkCard,html body.casper .mcard,html body.casper .pad,html body.casper .disc{
+ background:transparent!important;border:1.5px solid var(--ink)!important;border-radius:24px!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body.casper .disc,html body.casper .pad{border-radius:50%!important}
+html body.casper .nt,html body.casper .rb,html body.casper .chip,html body.casper .hpt,html body.casper .spdk{background:transparent!important;color:var(--ink)!important;border:1.5px solid var(--ink)!important;border-radius:999px!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body.casper #pplay,html body.casper .pp{background:#000!important;color:var(--cy)!important;border:0!important;border-radius:999px!important;box-shadow:none!important;font-weight:800;text-transform:uppercase;letter-spacing:.05em;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body.casper.dark #pplay,html body.casper.dark .pp{background:var(--cy)!important;color:#000!important}
+html body.casper .nt svg,html body.casper .rb svg{stroke:currentColor!important}
+html body.casper .it .t b{color:var(--ink);text-transform:uppercase;font-weight:800}html body.casper .it .t span{color:var(--ink);opacity:.7;text-transform:uppercase;font-size:12px;font-weight:600;letter-spacing:.04em}
+html body.casper .it .disc2{border:1.5px solid var(--ink);border-radius:18px!important}
+/* bottom nav = text-tab line */
+html body.casper #nav{background:none!important;border:0!important;border-top:1.5px solid var(--ink)!important;border-radius:0!important;box-shadow:none!important;width:auto!important;margin:6px 0 0!important;padding:6px 0 0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body.casper #nav button{opacity:.4!important;border:0!important;background:none!important;box-shadow:none!important;transform:none!important;padding:8px 0!important;position:relative}
+html body.casper #nav button svg{stroke:var(--ink);fill:none!important}
+html body.casper #nav button.on{opacity:1!important}html body.casper #nav button.on:after{content:"";position:absolute;left:50%;bottom:0;width:18px;height:3px;margin-left:-9px;background:var(--ink)}
+/* Music screen = ticket layout */
+html body.casper #music{justify-content:flex-start!important;gap:8px;padding:0!important}
+html body.casper #ixCtl,html body.casper #music .title,html body.casper .ixChips{display:none!important}
+html body.casper #csTag{display:flex;flex-direction:column;gap:1px;order:1;width:100%;flex:none;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);padding:7px 0;font-size:10px;line-height:1.3;letter-spacing:.05em;text-transform:uppercase;color:var(--ink)}
+html body.casper #csTag b{font-weight:600}html body.casper #csTag span{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.casper #csHand{display:block;order:2;align-self:flex-end;flex:none;font:700 clamp(20px,6.2vw,27px)/1.05 "Sketch Hand","Marker Felt","Bradley Hand",cursive;letter-spacing:.05em;text-transform:uppercase;color:var(--ink);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.casper #csBig{display:block;order:3;flex:none;width:100%;overflow:hidden;word-break:break-word;text-transform:uppercase;font-family:"Arial Rounded MT Bold","Chalkboard SE","Marker Felt","Avenir Next",Helvetica,Arial,sans-serif;font-weight:900;line-height:.9;letter-spacing:-.01em;
+ color:#000;-webkit-text-stroke:.055em #000;paint-order:stroke fill;margin:0}
+html body.casper.dark #csBig{color:#fff;-webkit-text-stroke:.055em #fff}
+html body.casper #ixArt{order:4;width:100%!important;max-width:none;aspect-ratio:auto;flex:1;min-height:0;border-radius:30px;margin:4px 0 0;transform:none!important;box-shadow:none}
+html body.casper #ixArt .ixImg{border-radius:30px;filter:grayscale(1) contrast(1.08);background-position:center 30%}html body.casper #ixArt .ixGloss{display:none}
+html body.casper #ixArt.none .ixImg{background:#fff}
+html body.casper .mgrid{order:6;margin-top:0;gap:6px}
+html body.casper .strip{width:100%!important;padding:4px 6px!important;background:none!important;border:1.5px solid var(--ink)!important;border-radius:999px!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body.casper .strip .nt{border:0!important;background:none!important}html body.casper .strip .nt.tg.on{background:var(--ink)!important;color:var(--bg)!important}
+html body.casper.dark .strip .nt.tg.on{background:var(--cy)!important;color:#000!important}
+html body.casper #csBot{display:flex;align-items:center;justify-content:space-between;order:7;width:100%;flex:none;padding:8px 2px 2px}
+html body.casper .ds{display:flex;gap:8px;align-items:center;width:50%;padding:8px 0}
+html body.casper .ds i{flex:1;height:2px;background:linear-gradient(90deg,var(--ink) var(--f,0%),rgba(0,0,0,.28) 0)}
+html body.casper.dark .ds i{background:linear-gradient(90deg,var(--cy) var(--f,0%),rgba(255,255,255,.35) 0)}
+html body.casper .ds i.on{height:4px;margin:-1px 0}
+html body.casper #csNext{border:0;background:none;color:var(--ink);display:flex;align-items:center;gap:8px;font:700 11px "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:6px 0 6px 12px}
+html body.casper #csNext svg{width:22px;height:12px;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* dark = ticket mode */
+html body.casper.dark #ixArt{display:none!important}
+html body.casper.dark #csList{display:flex;flex-direction:column;order:4;align-self:flex-end;width:58%;flex:none}
+html body.casper.dark #csList button{background:none;border:0;border-bottom:1px solid rgba(255,255,255,.55);color:#fff;text-align:right;font:600 10px "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:9px 0}
+html body.casper.dark #csTk{display:flex;flex-direction:column;order:5;width:100%;flex:1;min-height:0;background:var(--cy);color:#000;border-radius:26px;padding:14px 16px 16px;gap:9px;overflow:hidden}
+html body.casper #csTk .tt{font:700 clamp(28px,9.4vw,40px)/1 "Sketch Hand","Marker Felt","Bradley Hand",cursive;letter-spacing:.04em;text-transform:uppercase;max-height:2.1em;overflow:hidden;word-break:break-word}
+html body.casper #csTk .r1,html body.casper #csTk .r2{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #000;padding-top:8px;font:700 11px "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.05em;text-transform:uppercase}
+html body.casper #csTk .r1 span:first-child,html body.casper #csTk .r2 span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.casper #csTk .bc{position:relative;flex:1;min-height:50px;margin-top:4px}
+html body.casper #csTk .cbars{position:absolute;left:0;right:0;top:0;bottom:0}html body.casper #csTk .cbars i{position:absolute;top:0;bottom:0;background:#000}
+html body.casper #csTk u{position:absolute;top:-2px;bottom:-2px;left:0;width:0;background:var(--cy);opacity:.78;transition:width .25s linear}

@@ -947,9 +947,9 @@ function paint(){const t=tracks[idx],h=HUE[skin]+idx*40;document.documentElement
 const TH=['auto','light','dark'],themeNow=()=>localStorage.th||'auto';
 function applyTheme(){const m=themeNow(),d=m=='dark'||(m=='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.body.classList.toggle('dark',d);try{AirPlayer.theme(m)}catch(e){}if(typeof layoutArc=='function')layoutArc()}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
-const extras=()=>`<div data-act="theme">Theme · ${themeNow()}</div><div data-act="sty">Style · ${styNow()=='web1'?'Web 1.0':'Air.INC'}</div><div data-act="glow">Glow effect · ${glowOn()?'On':'Off'}</div><div data-act="lyr">Lyrics</div><div data-act="stk">Stack</div><div data-act="kar">Karaoke mode</div><div data-act="scan">Rescan music</div><div data-act="bg">Allow background</div>`;
+const extras=()=>`<div data-act="theme">Theme · ${themeNow()}</div><div data-act="sty">Style · ${styName(styNow())}</div><div data-act="glow">Glow effect · ${glowOn()?'On':'Off'}</div><div data-act="lyr">Lyrics</div><div data-act="stk">Stack</div><div data-act="kar">Karaoke mode</div><div data-act="scan">Rescan music</div><div data-act="bg">Allow background</div>`;
 menu.onclick=e=>{const d=e.target.dataset;if(d.i)go(d.i);else if(d.act=='theme'){localStorage.th=TH[(TH.indexOf(themeNow())+1)%3];applyTheme();go(cur);menu.classList.add('on')}
- else if(d.act=='glow'){setGlow(!glowOn());go(cur);menu.classList.add('on')}else if(d.act=='kar'){menu.classList.remove('on');go('music');setLyMode('karaoke');lyOpen()}else if(d.act=='sty'){localStorage.sty=styNow()=='web1'?'air':'web1';applyStyle();hap('click');go(cur);menu.classList.add('on')}else if(d.act=='stk'){menu.classList.remove('on');stkOpen()}else if(d.act=='lyr'){menu.classList.remove('on');go('music');lyOpen()}else if(d.act=='scan'){menu.classList.remove('on');askScan()}else if(d.act=='bg'){menu.classList.remove('on');try{AirPlayer.battery()}catch(e){}}};
+ else if(d.act=='glow'){setGlow(!glowOn());go(cur);menu.classList.add('on')}else if(d.act=='kar'){menu.classList.remove('on');go('music');setLyMode('karaoke');lyOpen()}else if(d.act=='sty'){{const L=styList();localStorage.sty=L[(L.indexOf(styNow())+1)%L.length]}applyStyle();hap('click');go(cur);menu.classList.add('on')}else if(d.act=='stk'){menu.classList.remove('on');stkOpen()}else if(d.act=='lyr'){menu.classList.remove('on');go('music');lyOpen()}else if(d.act=='scan'){menu.classList.remove('on');askScan()}else if(d.act=='bg'){menu.classList.remove('on');try{AirPlayer.battery()}catch(e){}}};
 // ---- library (auto-scanned natively and saved) ----
 const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=a=>a.map(t=>({id:t.id,genre:t.genre||'',n:t.title||'Unknown',artist:t.artist||'',album:t.album||'',dur:t.dur,art:t.art?(/^(air:|data:|blob:|https?:|file:)/.test(t.art)?t.art:'file://'+t.art):''}));
@@ -2009,7 +2009,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&stkOn())s
 {const _al=window.airLib;window.airLib=(a,d)=>{_al(a,d);if(stkOn())stkBuild()}}
 
 /* ---- Style option 2: Web 1.0 ---- */
-const styNow=()=>localStorage.sty=='web1'?'web1':'air';
+const styList=()=>{const a=['air','web1'];try{if(window.AirHost&&AirHost.platform=='ios')a.push('casper')}catch(e){}return a};
+const styNow=()=>{const v=localStorage.sty;return styList().indexOf(v)>0?v:'air'};
+const styName=v=>v=='web1'?'Web 1.0':v=='casper'?'Casper':'Air.INC';
 function w1Setup(){
  const hd=document.querySelector('header');if(!hd||$('w1h'))return;
  const clk=document.createElement('span');clk.id='w1clk';hd.insertBefore(clk,$('menuBtn'));
@@ -2020,7 +2022,7 @@ function w1Setup(){
  const tick=()=>{const d=new Date();clk.textContent=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)};tick();setInterval(tick,15000);
  const dial=$('mdial');if(dial&&dial.parentNode&&!dial.parentNode.classList.contains('w1win')){const w=document.createElement('div');w.className='w1win';w.innerHTML='<div class="w1tb"><span>Now playing</span><b>×</b></div>';dial.parentNode.insertBefore(w,dial);w.appendChild(dial)}
 }
-function applyStyle(){w1Setup();document.body.classList.toggle('w1',styNow()=='web1');try{if(typeof layoutArc=='function')layoutArc()}catch(e){}}
+function applyStyle(){w1Setup();document.body.classList.toggle('w1',styNow()=='web1');document.body.classList.toggle('casper',styNow()=='casper');try{if(typeof layoutArc=='function')layoutArc()}catch(e){}}
 applyStyle();
 // ---- opening + boot ----
 
