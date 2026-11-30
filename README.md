@@ -80,3 +80,6 @@ On iOS, songs no longer go through WebKit's `<audio>`, a local HTTP media server
 
 ## iOS haptics (v3.20)
 The UI's haptic calls (buttons, sliders, dials, play, alarm) are routed through `AirHost.haptic` to `ios/Sources/Haptics.swift`, which uses the Taptic Engine: selection feedback for ticks, light impact for taps, heavy impact for play/alarm. Requires a device with a Taptic Engine (iPhone 7 or newer).
+
+## iOS Glass studio (v3.21)
+Menu → **Glass studio** opens a live-preview sheet: presets (Clear / Classic / Frosted / Vivid), Blur, Frost, Vibrance, Edge shine, Roundness, Sparkles level, accent colour, and switches for Sparkles, Colour glow and Edge light. Settings persist (`localStorage.ixg`) and are ignored in Casper style. Layout clean-up: sparkles now render behind the glass instead of over the content, the menu is opaque enough to read, speed/sleep chips sit under the transport and the action toolbar sits above the tab bar.

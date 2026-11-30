@@ -118,3 +118,68 @@
 
   setInterval(tick, 200); tick();
 })();
+
+/* ===================== Glass studio: user-customisable Liquid Glass (iOS only) ===================== */
+(function () {
+  'use strict';
+  var KEY = 'ixg', B = document.body;
+  var DEF = { preset: 'classic', blur: 22, frost: 50, sat: 190, shine: 50, round: 50, fx: 90, acc: '', edge: true, aura: true, sparkle: true };
+  var PRE = {
+    clear:   { blur: 10, frost: 18, sat: 170, shine: 80 },
+    classic: { blur: 22, frost: 50, sat: 190, shine: 50 },
+    frosted: { blur: 38, frost: 85, sat: 160, shine: 40 },
+    vivid:   { blur: 26, frost: 40, sat: 240, shine: 70 }
+  };
+  var S = {}; try { S = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { S = {}; }
+  Object.keys(DEF).forEach(function (k) { if (S[k] === undefined) S[k] = DEF[k]; });
+  var save = function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
+  var f3 = function (x) { return Math.max(0, Math.min(1, x)).toFixed(3); };
+
+  function apply() {
+    var d = B.classList.contains('dark'), cs = B.classList.contains('casper'), st = B.style;
+    var VARS = ['--gx-blur', '--gx-sat', '--lg-tint', '--lg-tint2', '--lg-rim', '--lg-rim2', '--lg-line', '--gx-art', '--gx-menu', '--gx-fx', '--acc'];
+    B.classList.toggle('noedge', !S.edge); B.classList.toggle('noaura', !S.aura);
+    if (cs) { VARS.forEach(function (v) { st.removeProperty(v); }); return; }
+    var k = S.frost / 50, sh = S.shine / 50, r = S.round / 50;
+    st.setProperty('--gx-blur', S.blur + 'px'); st.setProperty('--gx-sat', (S.sat / 100).toFixed(2));
+    st.setProperty('--lg-tint', 'rgba(255,255,255,' + f3((d ? .11 : .26) * k) + ')');
+    st.setProperty('--lg-tint2', 'rgba(255,255,255,' + f3((d ? .03 : .08) * k) + ')');
+    st.setProperty('--lg-rim', 'rgba(255,255,255,' + f3((d ? .5 : .92) * sh) + ')');
+    st.setProperty('--lg-rim2', 'rgba(255,255,255,' + f3((d ? .16 : .38) * sh) + ')');
+    st.setProperty('--lg-line', 'rgba(255,255,255,' + f3((d ? .16 : .5) * sh) + ')');
+    st.setProperty('--gx-art', Math.round(13 * r * 10) / 10 + '%'); st.setProperty('--gx-menu', Math.round(30 * Math.min(1.2, r)) + 'px');
+    st.setProperty('--gx-fx', S.sparkle ? (S.fx / 100).toFixed(2) : '0');
+    if (S.acc) st.setProperty('--acc', S.acc); else st.removeProperty('--acc');
+  }
+  apply();
+  try { new MutationObserver(apply).observe(B, { attributes: true, attributeFilter: ['class'] }); } catch (e) { }
+
+  var wrap = document.createElement('div'); wrap.id = 'gxWrap';
+  var SW = ['', '#ff375f', '#0a84ff', '#30d158', '#bf5af2', '#ffd60a', '#8e8e93'];
+  var SL = [['blur', 'Blur', 0, 40, 'px'], ['frost', 'Frost', 0, 100, ''], ['sat', 'Vibrance', 100, 260, '%'], ['shine', 'Edge shine', 0, 100, ''], ['round', 'Roundness', 20, 100, ''], ['fx', 'Sparkles', 10, 100, '']];
+  wrap.innerHTML = '<div id="gxSheet" role="dialog" aria-label="Glass studio"><div class="gxh"><b>Glass studio</b><span><button class="gxb" id="gxReset">Reset</button><button class="gxb" id="gxDone">Done</button></span></div>' +
+    '<div class="gxs">Look</div><div class="gxp" id="gxPre">' + Object.keys(PRE).map(function (n) { return '<button class="gxb" data-p="' + n + '">' + n.charAt(0).toUpperCase() + n.slice(1) + '</button>'; }).join('') + '</div>' +
+    '<div class="gxs">Material</div>' + SL.map(function (s) { return '<div class="gxr"><label for="gx_' + s[0] + '">' + s[1] + '</label><input type="range" id="gx_' + s[0] + '" min="' + s[2] + '" max="' + s[3] + '"><output id="go_' + s[0] + '"></output></div>'; }).join('') +
+    '<div class="gxs">Accent</div><div class="gxw" id="gxSw">' + SW.map(function (c) { return '<i data-c="' + c + '" style="background:' + (c || 'linear-gradient(135deg,#ffb347,#e8872e)') + '"></i>'; }).join('') + '</div>' +
+    '<div class="gxs">Layers</div>' +
+    '<div class="gxt">Sparkles<span class="gxsw" data-t="sparkle"></span></div><div class="gxt">Colour glow behind glass<span class="gxsw" data-t="aura"></span></div><div class="gxt">Edge light<span class="gxsw" data-t="edge"></span></div></div>';
+  document.body.appendChild(wrap);
+  var $ = function (i) { return document.getElementById(i); };
+
+  function sync() {
+    SL.forEach(function (s) { $('gx_' + s[0]).value = S[s[0]]; $('go_' + s[0]).textContent = S[s[0]] + s[4]; });
+    [].forEach.call(wrap.querySelectorAll('#gxPre button'), function (b) { b.classList.toggle('on', b.dataset.p === S.preset); });
+    [].forEach.call(wrap.querySelectorAll('#gxSw i'), function (i) { i.classList.toggle('on', i.dataset.c === S.acc); });
+    [].forEach.call(wrap.querySelectorAll('.gxsw'), function (e) { e.classList.toggle('on', !!S[e.dataset.t]); });
+  }
+  function commit() { apply(); save(); sync(); }
+  SL.forEach(function (s) { $('gx_' + s[0]).addEventListener('input', function (e) { S[s[0]] = +e.target.value; S.preset = 'custom'; commit(); }); });
+  $('gxPre').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var p = PRE[b.dataset.p]; if (!p) return; for (var k in p) S[k] = p[k]; S.preset = b.dataset.p; try { hap('click'); } catch (x) { } commit(); });
+  $('gxSw').addEventListener('click', function (e) { var i = e.target.closest('i'); if (!i) return; S.acc = i.dataset.c; try { hap('click'); } catch (x) { } commit(); });
+  wrap.addEventListener('click', function (e) { var t = e.target.closest('.gxsw'); if (!t) return; S[t.dataset.t] = !S[t.dataset.t]; try { hap('click'); } catch (x) { } commit(); });
+  $('gxReset').onclick = function () { S = JSON.parse(JSON.stringify(DEF)); try { hap('heavy'); } catch (x) { } commit(); };
+  var close = function () { wrap.classList.remove('on'); try { hap('click'); } catch (x) { } };
+  $('gxDone').onclick = close;
+  window.ixGlass = function () { sync(); requestAnimationFrame(function () { wrap.classList.add('on'); }); };
+  sync();
+})();

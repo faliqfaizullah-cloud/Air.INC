@@ -45,7 +45,7 @@
     audioEl: function () { return au; },
     audioFx: function (o) { post({ id: 0, ch: 'aud:fx', args: [o] }); },
     platform: 'ios',
-    ver: (document.documentElement.getAttribute('data-ver') || window.__airVer || ''),
+    ver: ((document.documentElement && document.documentElement.getAttribute('data-ver')) || window.__airVer || ''),
     invoke: function (ch) {
       var a = Array.prototype.slice.call(arguments, 1);
       if (ch === 'mem:save' && a[0] && a[0].bytes) { var o = {}; for (var k in a[0]) o[k] = a[0][k]; o.bytes = b64(a[0].bytes); a = [o]; }
