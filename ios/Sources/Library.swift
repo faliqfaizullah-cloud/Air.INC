@@ -37,7 +37,7 @@ final class LibraryStore {
         artDir = lib.appendingPathComponent("Caches/art", isDirectory: true)
         lyrDir = lib.appendingPathComponent("lyrics", isDirectory: true)
         memDir = lib.appendingPathComponent("memories", isDirectory: true)
-        cacheFile = lib.appendingPathComponent("library2.json")
+        cacheFile = lib.appendingPathComponent("library3.json")
         for d in [music, artDir, lyrDir, memDir] { try? fm.createDirectory(at: d, withIntermediateDirectories: true) }
         resolveFolders()
         loadCache()
@@ -148,6 +148,7 @@ final class LibraryStore {
             var roots: [(String, URL)] = [("d", self.docs)]
             for f in self.folders { roots.append((f.key, f.url)) }
             for (key, base) in roots {
+                let bp = base.resolvingSymlinksInPath().standardizedFileURL.path
                 guard let en = fm.enumerator(at: base, includingPropertiesForKeys: keys, options: []) else { continue }
                 for case let u as URL in en {
                     var name = u.lastPathComponent
@@ -162,13 +163,18 @@ final class LibraryStore {
                     guard LibraryStore.exts.contains(u.pathExtension.lowercased()) else { continue }
                     let v = try? u.resourceValues(forKeys: Set(keys))
                     guard v?.isRegularFile == true else { continue }
-                    let rel = String(u.path.dropFirst(base.path.count)).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+                    // /var vs /private/var: compare fully resolved paths or the relative path comes out garbled and the song can never be opened
+                    let up = u.resolvingSymlinksInPath().standardizedFileURL.path
+                    guard up.hasPrefix(bp) else { continue }
+                    let rel = String(up.dropFirst(bp.count)).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+                    if rel.isEmpty { continue }
                     let size = UInt64(v?.fileSize ?? 0), mt = v?.contentModificationDate?.timeIntervalSince1970 ?? 0
                     if let o = old[key + "/" + rel], o.size == size, abs(o.mtime - mt) < 1, o.meta { found.append(o); continue }
                     let g = self.guess(u)
-                    let parent = u.deletingLastPathComponent()
+                    let comps = rel.split(separator: "/").map(String.init)
+                    let alb = comps.count > 1 ? comps[comps.count - 2] : ""
                     found.append(Track(id: LibraryStore.trackId(key, rel), root: key, rel: rel, title: g.0, artist: g.1,
-                                       album: parent.path == base.path || parent.lastPathComponent == "Music" ? "" : parent.lastPathComponent,
+                                       album: (comps.count == 2 && alb == "Music") ? "" : alb,
                                        dur: 0, genre: "", hasArt: false, size: size, mtime: mt, meta: false))
                 }
             }

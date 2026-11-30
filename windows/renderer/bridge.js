@@ -158,7 +158,29 @@
   function setVol(v) { S.vol = Math.max(0, Math.min(1, v)); jset('vol', S.vol); applyFx(); push(); }
   A.addEventListener('ended', function () { if (S.rep) { A.currentTime = 0; A.play(); } else next(true); });
   ['play', 'pause', 'seeked', 'loadedmetadata', 'durationchange'].forEach(function (ev) { A.addEventListener(ev, function () { if (ev === 'pause' && A.ended) return; S.playing = !A.paused && !A.ended ? true : (ev === 'pause' ? false : S.playing); push(); }); });
-  A.addEventListener('error', function () { if (S.playing) { call('airMemErr', ''); setTimeout(function () { next(true); }, 400); } });
+  var errRun = 0, blobFor = '', blobUrl = '';
+  A.addEventListener('playing', function () { errRun = 0; });
+  A.addEventListener('error', function () {
+    var e = A.error, code = e ? e.code : 0, src = A.currentSrc || A.src || '';
+    /* iOS: if streaming the song from the local server fails, fetch it whole and play it from a blob instead */
+    if (H.platform === 'ios' && blobFor !== src && /\/media\//.test(src) && src.indexOf('blob:') !== 0) {
+      blobFor = src;
+      fetch(src).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); }).then(function (b) {
+        if (A.src !== src && A.currentSrc !== src) return;   /* the user already moved on */
+        if (blobUrl) { try { URL.revokeObjectURL(blobUrl); } catch (x) { } }
+        blobUrl = URL.createObjectURL(b); A.src = blobUrl;
+        if (S.playing) { var p = A.play(); if (p && p.catch) p.catch(function () { }); }
+      }).catch(function (x) { giveUp(code, x && x.message); });
+      return;
+    }
+    giveUp(code, '');
+  });
+  function giveUp(code, why) {
+    errRun++;
+    call('airMemErr', 'Can\u2019t play this song' + (code ? ' (error ' + code + (why ? ', ' + why : '') + ')' : ''));
+    if (S.playing && errRun < 3) setTimeout(function () { next(true); }, 500);
+    else { S.playing = false; try { push(); } catch (x) { } }
+  }
   setInterval(function () { if (S.playing) push(); }, 500);
   A.volume = 1;
 

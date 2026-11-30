@@ -11,7 +11,7 @@ final class WeakHandler: NSObject, WKScriptMessageHandler {
 
 final class ViewController: UIViewController, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate, UIDocumentPickerDelegate {
     static weak var current: ViewController?
-    static func becameActive() { current?.rescan() }
+    static func becameActive() { current?.server.ensure(); current?.rescan() }
 
     var web: WKWebView!
     let lib = LibraryStore()

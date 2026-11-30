@@ -13,18 +13,42 @@ final class LocalServer {
     private var listener: NWListener?
     private let q = DispatchQueue(label: "air.localserver")
 
-    func start(_ ready: @escaping (UInt16) -> Void) {
+    private var port: NWEndpoint.Port?
+    private var readyCb: ((UInt16) -> Void)?
+
+    func start(_ ready: @escaping (UInt16) -> Void) { readyCb = ready; launch(nil) }
+
+    /// iOS can kill the listening socket while the app sleeps in the background; call this when the app wakes up.
+    func ensure() {
+        if let l = listener, case .ready = l.state { return }
+        listener?.cancel(); listener = nil
+        launch(port)
+    }
+
+    private func launch(_ want: NWEndpoint.Port?) {
         let params = NWParameters.tcp
         params.requiredInterfaceType = .loopback
-        guard let l = try? NWListener(using: params) else { return }
+        var made: NWListener?
+        if let w = want { made = try? NWListener(using: params, on: w) }
+        if made == nil { made = try? NWListener(using: params) }
+        guard let l = made else { q.asyncAfter(deadline: .now() + 1) { [weak self] in self?.launch(nil) }; return }
         l.newConnectionHandler = { [weak self] c in self?.accept(c) }
-        l.stateUpdateHandler = { state in
-            if case .ready = state, let p = l.port?.rawValue {
-                DispatchQueue.main.async { ready(p) }
+        l.stateUpdateHandler = { [weak self, weak l] state in
+            guard let self = self, let l = l else { return }
+            switch state {
+            case .ready:
+                if let p = l.port {
+                    let changed = self.port != p
+                    self.port = p
+                    if changed { DispatchQueue.main.async { self.readyCb?(p.rawValue) } }
+                }
+            case .failed:
+                if self.listener === l { self.listener = nil; self.q.asyncAfter(deadline: .now() + 0.3) { self.launch(self.port) } }
+            default: break
             }
         }
-        l.start(queue: q)
         listener = l
+        l.start(queue: q)
     }
 
     private func accept(_ c: NWConnection) {

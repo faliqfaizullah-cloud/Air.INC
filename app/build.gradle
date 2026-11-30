@@ -7,8 +7,8 @@ android {
         applicationId 'com.airinc.player'
         minSdk 24
         targetSdk 34
-        versionCode 27
-        versionName '3.17'
+        versionCode 28
+        versionName '3.18'
         buildConfigField 'String', 'REPO', "\"${System.getenv('GITHUB_REPOSITORY') ?: ''}\""
     }
     buildFeatures { buildConfig true }
