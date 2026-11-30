@@ -74,3 +74,9 @@ Menu → **Style** switches between the original Air.INC look and **Web 1.0** (t
 
 ## Casper style (iPhone only)
 Menu → **Style** → **Casper** (only offered by the iOS build, as the third style). Neon-lime "ticket app" look: flat black line-work, bubble + marker lettering, a header with logo and "MENU →", a tagline between thin lines, the song title in huge bubble letters with the artist handwritten above, the album art in a big rounded photo (black & white), three progress dashes + "NEXT →" at the bottom, and a text-tab bottom bar. Dark mode becomes the black **ticket** view: PLAY/PAUSE · PREVIOUS · LYRICS list, and a lime ticket with the song, artist, length, track number, status and a barcode that is also the seek bar. Tap the photo or ticket to play/pause; tap the dashes or barcode to seek.
+
+## iOS native audio engine (v3.19)
+On iOS, songs no longer go through WebKit's `<audio>`, a local HTTP media server or Web Audio. `ios/Sources/NativeAudio.swift` plays files directly from disk with AVAudioEngine (player → time/pitch → 6-band EQ → mixer). The UI's playback bridge talks to it through `AirHost.audioEl()` in `ios/Resources/host.js`; EQ, bass, loudness, speed and key changes are applied natively. Karaoke vocal removal is not available on iOS. Needs iOS 12+.
+
+## iOS haptics (v3.20)
+The UI's haptic calls (buttons, sliders, dials, play, alarm) are routed through `AirHost.haptic` to `ios/Sources/Haptics.swift`, which uses the Taptic Engine: selection feedback for ticks, light impact for taps, heavy impact for play/alarm. Requires a device with a Taptic Engine (iPhone 7 or newer).

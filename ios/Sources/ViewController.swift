@@ -16,6 +16,7 @@ final class ViewController: UIViewController, WKScriptMessageHandler, WKNavigati
     var web: WKWebView!
     let lib = LibraryStore()
     let server = LocalServer()
+    let native = NativeAudio()
     var port: UInt16 = 0
     var dark = true
     var pickReply: ((Bool) -> Void)?
@@ -26,6 +27,7 @@ final class ViewController: UIViewController, WKScriptMessageHandler, WKNavigati
         super.viewDidLoad()
         ViewController.current = self
         NowPlaying.shared.setup(self)
+        native.emit = { [weak self] d in self?.emit("aud:evt", [d]) }
         view.backgroundColor = UIColor(red: 0.063, green: 0.063, blue: 0.082, alpha: 1)
         let cfg = WKWebViewConfiguration()
         cfg.allowsInlineMediaPlayback = true
@@ -117,6 +119,17 @@ final class ViewController: UIViewController, WKScriptMessageHandler, WKNavigati
         guard let o = m.body as? [String: Any], let id = o["id"] as? Int, let ch = o["ch"] as? String else { return }
         let a = (o["args"] as? [Any]) ?? []
         switch ch {
+        // native playback engine (no reply: results come back as aud:evt events)
+        case "aud:load":
+            let q = (a.first as? [String: Any]) ?? [:]
+            native.load(lib.url(forId: ViewController.intOf(q["id"])))
+        case "hap": Haptics.shared.fire((a.first as? String) ?? "click")
+        case "aud:play": native.play()
+        case "aud:pause": native.pause()
+        case "aud:seek":
+            let q = (a.first as? [String: Any]) ?? [:]
+            native.seek(Double((q["sec"] as? NSNumber)?.doubleValue ?? 0))
+        case "aud:fx": native.fx((a.first as? [String: Any]) ?? [:])
         case "lib:load": reply(id, true, lib.publicList())
         case "lib:scan": rescan(prompt: true); reply(id, true, true)
         case "lib:add":

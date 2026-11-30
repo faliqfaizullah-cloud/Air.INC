@@ -18,5 +18,6 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     func applicationDidBecomeActive(_ application: UIApplication) {
         NowPlaying.activateSession()
         ViewController.becameActive()
+        Haptics.shared.prepare()
     }
 }

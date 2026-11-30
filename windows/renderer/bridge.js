@@ -16,8 +16,9 @@
   var S = { idx: jget('lastIdx', -1), playing: false, vol: jget('vol', 1), shuf: jget('shuf', false), rep: jget('rep', false), speed: jget('speed', 1),
     sleepEnd: 0, kar: !!jget('kar', false), karst: 'idle', karp: 0, key: jget('key', 0) | 0 };
   var queue = null, loaded = -1, sleepT = 0;
-  var A = new Audio(); A.crossOrigin = 'anonymous'; A.preload = 'auto';
-  try { A.preservesPitch = true; } catch (e) { }
+  var NATIVE = !!(H.nativeAudio && H.audioEl);   /* iOS: playback + effects run in the native AVAudioEngine */
+  var A = NATIVE ? H.audioEl() : new Audio();
+  if (!NATIVE) { A.crossOrigin = 'anonymous'; A.preload = 'auto'; try { A.preservesPitch = true; } catch (e) { } }
 
   /* ---------------- Web Audio graph ----------------
      src -> up(stereo) -> split -> [L,R] -> merger -> (pitch?) -> eq x5 -> bass -> loudness -> limiter -> master -> out
@@ -26,7 +27,7 @@
   var EQF = [60, 230, 910, 3600, 14000];
   var eqLv = jget('eq', [0, 0, 0, 0, 0]), bass = jget('bass', 0), loud = jget('loud', 0), vlimit = jget('vlimit', 1);
   function ensure() {
-    if (ctx) return;
+    if (ctx || NATIVE) return;
     var AC = window.AudioContext || window.webkitAudioContext;
     ctx = new AC({ latencyHint: 'playback' });
     G.src = ctx.createMediaElementSource(A);
@@ -59,6 +60,7 @@
     } catch (e) { G.pitchFail = true; }
   }
   function applyFx() {
+    if (NATIVE) { H.audioFx({ eq: eqLv, bass: bass, loud: loud, vol: S.vol * vlimit }); return; }
     if (!ctx) return;
     for (var i = 0; i < 5; i++) G.eq[i].gain.value = (eqLv[i] || 0) / 100;
     G.bass.gain.value = (bass / 1000) * 14;
@@ -67,6 +69,7 @@
   }
   function applyKar() { if (ctx) G.cut.gain.value = S.kar ? -0.97 : 0; }
   function applyKey() {
+    if (NATIVE) { H.audioFx({ rate: S.speed, pitch: S.key * 100 }); return; }
     var ratio = Math.pow(2, S.key / 12), sp = S.speed;
     var worklet = !!G.pitch && !G.pitchFail;
     if (S.key !== 0 && G.pitchFail) { try { A.preservesPitch = false; } catch (e) { } A.playbackRate = sp * ratio; }
@@ -163,7 +166,7 @@
   A.addEventListener('error', function () {
     var e = A.error, code = e ? e.code : 0, src = A.currentSrc || A.src || '';
     /* iOS: if streaming the song from the local server fails, fetch it whole and play it from a blob instead */
-    if (H.platform === 'ios' && blobFor !== src && /\/media\//.test(src) && src.indexOf('blob:') !== 0) {
+    if (H.platform === 'ios' && !NATIVE && blobFor !== src && /\/media\//.test(src) && src.indexOf('blob:') !== 0) {
       blobFor = src;
       fetch(src).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); }).then(function (b) {
         if (A.src !== src && A.currentSrc !== src) return;   /* the user already moved on */
@@ -182,7 +185,8 @@
     else { S.playing = false; try { push(); } catch (x) { } }
   }
   setInterval(function () { if (S.playing) push(); }, 500);
-  A.volume = 1;
+  if (!NATIVE) A.volume = 1;
+  if (NATIVE) { applyFx(); applyKey(); }
 
   /* ---------------- Windows media overlay / media keys (SMTC) ---------------- */
   function mediaSessionMeta(t) {
@@ -425,7 +429,7 @@
       el.querySelector('.x').onclick = scanClose; el.onclick = function (e) { if (e.target === el) scanClose(); };
     }).catch(function () { toast('No camera found — type the code instead'); });
   }
-  window.AirHaptic = { hap: function () { } };
+  window.AirHaptic = { hap: H.haptic ? function (t) { H.haptic(t); } : function () { } };   /* iOS: Taptic Engine via the host */
   // desktop helpers used by desk.js
   window.AirDeskApi = { graph: function () { return G; }, ctx: function () { return ctx; }, setVol: setVol, state: state, lib: function () { return lib; }, resume: resume, pause: pause, seek: seek, next: next, prev: prev, toast: toast };
   // nothing ever answers the Android back button; Esc is handled in desk.js
